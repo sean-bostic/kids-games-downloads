@@ -24,7 +24,7 @@ die() { echo "lab: $*" >&2; exit 1; }
 [ $# -eq 2 ] || die "usage: ./lab.sh <game folder> new|serve|web|app|ship"
 dir="$1" cmd="$2" MAIN="$(where "$1")"; LAB="$(dirname "$MAIN")/$1-lab"
 [ -d "$MAIN/.git" ] || [ -f "$MAIN/.git" ] || die "no game at $MAIN"
-case "$dir" in dogfight) PORT=8800 ;; hide-elf) PORT=8801 ;; drainage) PORT=8802 ;; brawl) PORT=8803 ;; *) PORT=8810 ;; esac # (the phones remember these)
+case "$dir" in dogfight) PORT=8800 ;; hide-elf) PORT=8801 ;; drainage) PORT=8802 ;; brawl) PORT=8803 ;; chill) PORT=8804 ;; chill2) PORT=8805 ;; *) PORT=8810 ;; esac # (the phones remember these)
 built='^(game/|web/site/|[^/]+\.app/)'
 
 case "$cmd" in
@@ -65,20 +65,29 @@ ship)
   git -C "$MAIN" merge -q --ff-only "$branch"
   git -C "$MAIN" push -q
 
-  echo "== the Desktop app and the TV Mac"
-  (cd "$HERE" && ./publish.sh "$dir")
-  app="$(grep -E "^  \"$dir\|" "$HERE/publish.sh" | grep -v ' Lab"' | sed -E 's/.*\|(.*)".*/\1/')"
-  if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then git -C "$MAIN" add -A && git -C "$MAIN" commit -q -m "$app.app: rebuilt" && git -C "$MAIN" push -q; fi
-  check="$(mktemp -d)"; trap 'rm -rf "$check"' EXIT
-  gh release download games -R sean-bostic/kids-games-downloads -p "${app// /-}.zip" -D "$check" && ditto -x -k "$check/${app// /-}.zip" "$check/x"
-  for f in "$MAIN/$app.app/Contents/Resources/game/"*.js; do cmp -s "$f" "$check/x/$app.app/Contents/Resources/game/$(basename "$f")" || die "the TV's zip doesn't match $(basename "$f")"; done
-  for f in "$MAIN/$app.app/Contents/Resources/game/"*.js; do cmp -s "$f" "$HOME/Desktop/Games/$app.app/Contents/Resources/game/$(basename "$f")" || die "the Desktop app doesn't match $(basename "$f")"; done
-  echo "   TV zip and Desktop app match"
-
+  if grep -qE "^  \"$dir\|" "$HERE/publish.sh"; then
+    echo "== the Desktop app and the TV Mac"
+    (cd "$HERE" && ./publish.sh "$dir")
+    app="$(grep -E "^  \"$dir\|" "$HERE/publish.sh" | grep -v ' Lab"' | sed -E 's/.*\|(.*)".*/\1/')"
+    if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then git -C "$MAIN" add -A && git -C "$MAIN" commit -q -m "$app.app: rebuilt" && git -C "$MAIN" push -q; fi
+    check="$(mktemp -d)"; trap 'rm -rf "$check"' EXIT
+    gh release download games -R sean-bostic/kids-games-downloads -p "${app// /-}.zip" -D "$check" && ditto -x -k "$check/${app// /-}.zip" "$check/x"
+    for f in "$MAIN/$app.app/Contents/Resources/game/"*.js; do cmp -s "$f" "$check/x/$app.app/Contents/Resources/game/$(basename "$f")" || die "the TV's zip doesn't match $(basename "$f")"; done
+    for f in "$MAIN/$app.app/Contents/Resources/game/"*.js; do cmp -s "$f" "$HOME/Desktop/Games/$app.app/Contents/Resources/game/$(basename "$f")" || die "the Desktop app doesn't match $(basename "$f")"; done
+    echo "   TV zip and Desktop app match"
+  else # a game that isn't in publish.sh (brawl: an adult game) never goes to the kids' TV Mac: just its Desktop app here
+    echo "== the Desktop app (not the TV Mac: $dir isn't in publish.sh)"
+    (cd "$MAIN" && tools/build-app.sh >/dev/null)
+    app="$(basename "$(ls -d "$MAIN"/*.app | head -1)" .app)"
+    mkdir -p "$HOME/Desktop/Games" && rm -rf "$HOME/Desktop/Games/$app.app" && ditto "$MAIN/$app.app" "$HOME/Desktop/Games/$app.app"
+    if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then git -C "$MAIN" add -A && git -C "$MAIN" commit -q -m "$app.app: rebuilt" && git -C "$MAIN" push -q; fi
+    for f in "$MAIN/game/"*.js; do cmp -s "$f" "$HOME/Desktop/Games/$app.app/Contents/Resources/game/$(basename "$f")" || die "the Desktop app doesn't match $(basename "$f")"; done
+    echo "   Desktop app matches: ~/Desktop/Games/$app.app"
+  fi
   git -C "$LAB" merge -q --ff-only main # (the lab's the same as main again, the .app commit too)
 
   if grep -qE "^WEB_GAMES=\(([^)]* )?$dir[ )]" "$HERE/publish-web.sh"; then echo "== the web"; (cd "$HERE" && ./publish-web.sh "$dir"); fi
-  echo "Shipped the $dir lab ($(git -C "$MAIN" rev-parse --short HEAD)). On the mini: click Update Games."
+  echo "Shipped the $dir lab ($(git -C "$MAIN" rev-parse --short HEAD)).$(grep -qE "^  \"$dir\|" "$HERE/publish.sh" && echo " On the mini: click Update Games.")"
   ;;
 app)
   [ -d "$LAB" ] || die "no lab at $LAB"
