@@ -14,7 +14,7 @@ STUDIO="$HOME/code/dad-hour-studios"
 where() { local d; for d in "$STUDIO"/*/"$1"; do [ -e "$d" ] && { echo "$d"; return; }; done; echo "$JUNK/$1"; }
 REPO="sean-bostic/play"
 SITE="https://sean-bostic.github.io/play"
-WEB_GAMES=(vehicles claw marble basement hide-elf shabin dance shark dogfight backyard reading drainage brawl controllers dino xrp-bathtub chill chill2 garbage) # only the games that work on the web; add a folder here once it does
+WEB_GAMES=(vehicles claw marble basement hide-elf shabin dance shark dogfight backyard reading drainage brawl controllers dino xrp-bathtub chill chill2 garbage nautilus) # only the games that work on the web; add a folder here once it does
 
 [ $# -gt 0 ] || { echo "Usage: ./publish-web.sh <folder…>   (on the web: ${WEB_GAMES[*]})"; exit 1; }
 # (a web game's lab, <folder>-lab: its own page at play/<folder>-lab/, for trying it away from home: ./lab.sh <folder> web)
