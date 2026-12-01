@@ -1,7 +1,7 @@
 #!/bin/bash
 # Publishes the kids' games for the TV Mac. Run on the MacBook:
 #   ./publish.sh            rebuild and upload every game
-#   ./publish.sh marble     just one (folder names: claw marble vehicles reading skifree jumping-bean shabin dance basement shark dogfight backyard drainage dino)
+#   ./publish.sh marble     just one (folder names: claw marble vehicles reading skifree jumping-bean shabin dance basement shark dogfight backyard drainage dino itemfind)
 # Each game is rebuilt with its own tools/build-app.sh, copied to Desktop/Games, zipped, and uploaded to the
 # "games" release. On the TV Mac, double-clicking "Update Games" downloads whatever is there.
 set -euo pipefail
@@ -30,6 +30,7 @@ GAMES=(
   "backyard|The Backyard"
   "drainage|Drainage"
   "dino|Dino"
+  "itemfind|Item Find"
 )
 # the labs on the TV Mac too (the user, 2026-11-07): folder | app name. ./lab.sh <game> app uploads these; listed here so
 # games.txt always has them and Update Games keeps them current
