@@ -14,7 +14,8 @@ STUDIO="$HOME/code/dad-hour-studios"
 where() { local d; for d in "$STUDIO"/*/"$1"; do [ -e "$d" ] && { echo "$d"; return; }; done; echo "$JUNK/$1"; }
 REPO="sean-bostic/play"
 SITE="https://sean-bostic.github.io/play"
-WEB_GAMES=(vehicles claw marble basement hide-elf shabin dance shark dogfight backyard reading drainage brawl controllers dino xrp-bathtub chill chill2 garbage nautilus space-race birdseye snowball voyager itemfind) # only the games that work on the web; add a folder here once it does
+BEACON="<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"8f6becd7ef8d42cb9c0342ccb126012a\"}'></script>"
+WEB_GAMES=(vehicles claw marble basement hide-elf shabin dance shark dogfight backyard reading drainage brawl controllers dino xrp-bathtub chill chill2 garbage nautilus space-race birdseye snowball voyager itemfind marble-run mini-golf) # only the games that work on the web; add a folder here once it does
 
 [ $# -gt 0 ] || { echo "Usage: ./publish-web.sh <folder…>   (on the web: ${WEB_GAMES[*]})"; exit 1; }
 # (a web game's lab, <folder>-lab: its own page at play/<folder>-lab/, for trying it away from home: ./lab.sh <folder> web)
@@ -36,6 +37,8 @@ for dir in "$@"; do
     "$OUT/play/$dir/index.html"
   grep -q 'name="robots"' "$OUT/play/$dir/index.html" || sed -i '' -e 's|<meta charset="utf-8">|<meta charset="utf-8">\
 <meta name="robots" content="noindex">|' "$OUT/play/$dir/index.html"
+  # 📈 visit counts (Cloudflare Web Analytics: no cookies; the user, 2026-12-04): the real games only, never a lab page
+  [[ "$dir" == *-lab ]] || grep -q cloudflareinsights "$OUT/play/$dir/index.html" || perl -0pi -e "s|</body>|$BEACON\n</body>|i" "$OUT/play/$dir/index.html"
   echo "$dir $sha" >> "$OUT/versions"
 done
 
