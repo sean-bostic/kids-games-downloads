@@ -31,6 +31,7 @@ GAMES=(
   "drainage|Drainage"
   "dino|Dino"
   "itemfind|Item Find"
+  "garbage|Garbage Truck"
 )
 # the labs on the TV Mac too (the user, 2026-11-07): folder | app name. ./lab.sh <game> app uploads these; listed here so
 # games.txt always has them and Update Games keeps them current
