@@ -90,6 +90,8 @@ PLIST
 codesign --force --deep -s - "$APP" >/dev/null 2>&1 || true
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUT/$(asset "Update Games")"
 uploads+=("$OUT/$(asset "Update Games")")
+# the Windows PC's updater (it reads the same zips): a plain script, always the newest
+uploads+=("$HERE/updater/update-games.ps1")
 
 # ---- upload ----
 gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --title "Latest games" \

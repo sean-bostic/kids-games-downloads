@@ -8,6 +8,13 @@ The newest build of every game lives in the [**games** release](https://github.c
 - **After that:** double-click **Update Games**. It downloads the newest version of every game and replaces the old copies wherever they are (Desktop, Applications or Downloads). New games land on the Desktop. Updated games open with no security prompt.
 - Google Chrome must be installed: the games use it to open full screen with sound.
 
+## On the Windows PC
+
+- **First time:** open PowerShell and paste this one line:
+  `curl.exe -fsSLo "$env:TEMP\update-games.ps1" https://github.com/sean-bostic/kids-games-downloads/releases/download/games/update-games.ps1; powershell -ExecutionPolicy Bypass -File "$env:TEMP\update-games.ps1"`
+- **After that:** double-click **Update Games** on the desktop. It downloads the same zips as the TV Mac, unpacks each game to `%LOCALAPPDATA%\FamilyGames`, and makes a desktop and Start menu shortcut that opens it full screen in Chrome (Edge if there's no Chrome).
+- It installs for the signed-in Windows account only: run it once in each account. `updater/update-games.ps1` is the script (Windows PowerShell 5.1, ASCII only).
+
 ## On the MacBook
 
 ```
